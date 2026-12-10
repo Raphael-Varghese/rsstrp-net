@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSSTRP Interactive App Demo</title>
+    <!-- Online CDN Stylesheet (Pico CSS) & Google Fonts -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Online CDN Script (Canvas Confetti) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --pico-background-color: #0d1117;
+            --pico-color: #c9d1d9;
+            --pico-primary: #58a6ff;
+            --pico-card-background-color: #161b22;
+            --pico-card-border-color: #30363d;
+        }
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        code, pre, .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            background: rgba(56, 139, 253, 0.15);
+            color: #58a6ff;
+            border: 1px solid rgba(56, 139, 253, 0.4);
+        }
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+        .card h4 {
+            margin-top: 0;
+            color: #7ee787;
+        }
+        #task-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0.75rem;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            list-style: none;
+        }
+        #task-list {
+            padding-left: 0;
+        }
+    </style>
+</head>
+<body>
+    <header style="margin-bottom: 2rem; border-bottom: 1px solid #30363d; padding-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 style="margin-bottom: 0.25rem; color: #58a6ff;">RSSTRP Web App Demo</h1>
+                <p style="margin-bottom: 0; color: #8b949e;">Full HTML5, CSS3, JavaScript &amp; Online CDN Verification</p>
+            </div>
+            <a href="rsstrp://welcome.tar.go/index.md" role="button" class="outline">← Back to Home</a>
+        </div>
+    </header>
+
+    <div class="grid-cards">
+        <div class="card">
+            <h4>1. Online CDN CSS</h4>
+            <p>Styled via <span class="mono">jsDelivr</span> using <strong>Pico.css v2</strong> and <strong>JetBrains Mono</strong> from Google Fonts.</p>
+            <span class="status-pill" id="css-status">✓ External CSS Active</span>
+        </div>
+
+        <div class="card">
+            <h4>2. Interactive JS &amp; CDN</h4>
+            <p>Click below to test DOM state updates and trigger the external <span class="mono">canvas-confetti</span> library.</p>
+            <button id="celebrate-btn" onclick="triggerCelebration()" style="width: 100%; background: #238636; border-color: #2ea043;">
+                🎉 Test JS &amp; Confetti (<span id="click-count">0</span>)
+            </button>
+        </div>
+    </div>
+
+    <section class="card" style="margin-top: 1.5rem;">
+        <h4 style="color: #d2a8ff;">3. Live Client-Side Task Scratchpad</h4>
+        <p style="font-size: 0.9rem; color: #8b949e;">Demonstrates interactive JavaScript state inside an <span class="mono">rsstrp://</span> page:</p>
+        <form onsubmit="addTask(event)" style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+            <input type="text" id="task-input" placeholder="Type a test item..." required style="margin-bottom: 0;">
+            <button type="submit" style="width: auto; white-space: nowrap; margin-bottom: 0;">Add Item</button>
+        </form>
+        <ul id="task-list"></ul>
+    </section>
+
+    <footer style="margin-top: 2rem; text-align: center; color: #8b949e; font-size: 0.85rem;">
+        Running inside <strong>RSSTRP Browser</strong> &bull; <a href="rsstrp://welcome.tar.go/showcase.md">View Markdown Showcase</a>
+    </footer>
+
+    <script>
+        let count = 0;
+        const tasks = [
+            "Verify Pico.css CDN stylesheet",
+            "Test rsstrp:// protocol navigation links",
+            "Run client-side JavaScript events"
+        ];
+
+        function triggerCelebration() {
+            count++;
+            document.getElementById("click-count").textContent = count;
+            if (typeof confetti === "function") {
+                confetti({
+                    particleCount: 70,
+                    spread: 65,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        function renderTasks() {
+            const list = document.getElementById("task-list");
+            list.innerHTML = tasks.map((task, idx) => `
+                <li>
+                    <span>${task}</span>
+                    <button class="secondary outline" style="padding: 0.2rem 0.6rem; font-size: 0.8rem; width: auto; margin: 0;" onclick="removeTask(${idx})">✕</button>
+                </li>
+            `).join("");
+        }
+
+        function addTask(e) {
+            e.preventDefault();
+            const input = document.getElementById("task-input");
+            if (input.value.trim()) {
+                tasks.push(input.value.trim());
+                input.value = "";
+                renderTasks();
+            }
+        }
+
+        function removeTask(index) {
+            tasks.splice(index, 1);
+            renderTasks();
+        }
+
+        renderTasks();
+    </script>
+</body>
+</html>
